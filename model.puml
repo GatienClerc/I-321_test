@@ -1,0 +1,34 @@
+@startuml
+
+actor Client
+
+participant PizzaRouter
+participant PizzaController
+participant Pizza
+database Database
+
+Client -> PizzaRouter : POST /pizzas
+activate PizzaRouter
+
+PizzaRouter -> PizzaController : create_pizza(data)
+activate PizzaController
+
+PizzaController -> Pizza : save(data)
+activate Pizza
+
+Pizza -> Database : INSERT INTO pizza
+activate Database
+
+Database --> Pizza : id=1
+deactivate Database
+
+Pizza --> PizzaController : pizza créée
+deactivate Pizza
+
+PizzaController --> PizzaRouter : PizzaDTO
+deactivate PizzaController
+
+PizzaRouter --> Client : 201 Created
+deactivate PizzaRouter
+
+@enduml
