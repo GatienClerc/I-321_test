@@ -1,34 +1,30 @@
+@enduml
 @startuml
-
 actor Client
 
+participant GlobalRouter
 participant PizzaRouter
-participant PizzaController
-participant Pizza
+participant Controller
 database Database
 
-Client -> PizzaRouter : POST /pizzas
+Client->GlobalRouter:GET /pizzas
+activate GlobalRouter
+
+GlobalRouter->PizzaRouter:Delegates to /pizzas routes
 activate PizzaRouter
 
-PizzaRouter -> PizzaController : create_pizza(data)
-activate PizzaController
+PizzaRouter->Controller:getPizzas(req)
+activate Controller
 
-PizzaController -> Pizza : save(data)
-activate Pizza
-
-Pizza -> Database : INSERT INTO pizza
+Controller->Database:SELECT pizzas
 activate Database
 
-Database --> Pizza : id=1
+Controller<-Database:data
 deactivate Database
 
-Pizza --> PizzaController : pizza créée
-deactivate Pizza
+PizzaRouter<-Controller:data
+deactivate Controller
 
-PizzaController --> PizzaRouter : PizzaDTO
-deactivate PizzaController
-
-PizzaRouter --> Client : 201 Created
+Client<-PizzaRouter:data.json
 deactivate PizzaRouter
-
 @enduml
